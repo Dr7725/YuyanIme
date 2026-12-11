@@ -18,7 +18,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'gradle'
 
       - name: Generate temporary dummy keystore (build only)
         run: |
@@ -39,10 +38,12 @@ jobs:
           RELEASE_STORE_PASSWORD: "123456"
           RELEASE_KEY_ALIAS: dummy
           RELEASE_KEY_PASSWORD: "123456"
-        run: ./gradlew assembleRelease
+        run: |
+          ./gradlew assembleRelease --refresh-dependencies --no-build-cache --stacktrace || \
+          (sleep 10 && ./gradlew assembleRelease --refresh-dependencies --no-build-cache --stacktrace)
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: YuyanIme-Phase1-Release
+          name: YuyanIme-Phase2-Release
           path: app/build/outputs/apk/**/*.apk
